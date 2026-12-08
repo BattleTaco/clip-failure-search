@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.venv/
+.clip_failure_search/
+demo/images/
+demo/frames/
+build/
+dist/
+demo/examples/
+demo/results.csv

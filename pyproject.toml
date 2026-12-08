@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clip-failure-search"
+version = "0.1.0"
+description = "Find more images like the ones your model gets wrong, with CLIP nearest-neighbour search."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Michael Ramirez"}]
+requires-python = ">=3.10"
+dependencies = ["numpy", "pillow", "torch", "transformers>=4.40"]
+keywords = ["CLIP", "active learning", "hard example mining", "data curation", "image search"]
+
+[project.optional-dependencies]
+app = ["gradio>=4"]
+dev = ["pytest"]
+
+[project.scripts]
+clip-failure-search = "clip_failure_search.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/BattleTaco/clip-failure-search"
+Research = "https://github.com/BattleTaco/clip-hard-example-mining"
+
+[tool.setuptools.packages.find]
+where = ["src"]
