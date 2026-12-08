@@ -6,7 +6,7 @@ Give it a folder of unlabeled images and a few examples of your model's failures
 
 ![demo](demo/demo.gif)
 
-Full video (48 s, 1280×720): [`demo/demo.mp4`](demo/demo.mp4)
+Full video (48 s, 1280×720): [`demo/demo.mp4`](demo/demo.mp4). Run it in your browser: [Kaggle notebook](https://www.kaggle.com/code/battletaco/clip-failure-search-demo) (source in [`kaggle/notebook/`](kaggle/notebook/)).
 
 ## Why trust it
 
