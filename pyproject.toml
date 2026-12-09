@@ -15,6 +15,7 @@ keywords = ["CLIP", "active learning", "hard example mining", "data curation", "
 
 [project.optional-dependencies]
 app = ["gradio>=4"]
+fiftyone = ["fiftyone>=0.23"]
 dev = ["pytest"]
 
 [project.scripts]
