@@ -1,12 +1,16 @@
 # clip-failure-search
 
+[![Open in Spaces](https://img.shields.io/badge/%F0%9F%A4%97-Try%20it%20on%20Hugging%20Face-yellow.svg)](https://huggingface.co/spaces/battletaco/clip-failure-search)
+
 Find more images like the ones your model gets wrong, so you can label those next.
 
 Give it a folder of unlabeled images and a few examples of your model's failures. It ranks the folder by CLIP similarity to the examples and gives you the closest images, as a gallery, a CSV or a folder of copies. It runs locally; nothing is uploaded.
 
 ![demo](demo/demo.gif)
 
-Full video (48 s, 1280×720): [`demo/demo.mp4`](demo/demo.mp4). Run it in your browser: [Kaggle notebook](https://www.kaggle.com/code/battletaco/clip-failure-search-demo) (source in [`kaggle/notebook/`](kaggle/notebook/)).
+**Try it in your browser, no install:** [Hugging Face Space](https://huggingface.co/spaces/battletaco/clip-failure-search) (runs CLIP in the page with transformers.js; rebuild it with `python space/build.py`).
+
+Full video (48 s, 1280×720): [`demo/demo.mp4`](demo/demo.mp4). Or run the Python version in a notebook: [Kaggle notebook](https://www.kaggle.com/code/battletaco/clip-failure-search-demo) (source in [`kaggle/notebook/`](kaggle/notebook/)).
 
 ## Why trust it
 
