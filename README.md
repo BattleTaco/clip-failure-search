@@ -83,6 +83,17 @@ for path, score in run_search(clip, index, ["fail1.jpg", "fail2.jpg"], k=50):
 
 `clip_failure_search.search.search(pool_vectors, example_vectors, k=...)` works on any unit-normalized embeddings, if you already have your own.
 
+**FiftyOne**
+
+If your data lives in [FiftyOne](https://github.com/voxel51/fiftyone), the [failure-search plugin](plugins/failure-search/) adds a *Find look-alikes of failures* operator to the App: select the failures in the grid, run it, and the closest samples come back ranked and tagged `to_label`.
+
+```bash
+fiftyone plugins download https://github.com/BattleTaco/clip-failure-search --plugin-names @battletaco/failure-search
+fiftyone plugins requirements @battletaco/failure-search --install
+```
+
+The same thing from Python: `clip_failure_search.fiftyone_utils.find_lookalikes(view, failure_ids, k=100)`.
+
 ## Reproduce the demo
 
 ```bash

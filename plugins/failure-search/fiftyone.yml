@@ -1,0 +1,9 @@
+name: "@battletaco/failure-search"
+version: "0.1.0"
+description: "Select images your model gets wrong; get the most similar unlabeled images to label next (CLIP nearest neighbours)"
+url: "https://github.com/BattleTaco/clip-failure-search/tree/main/plugins/failure-search"
+license: "MIT"
+fiftyone:
+  version: ">=0.23"
+operators:
+  - find_failure_lookalikes

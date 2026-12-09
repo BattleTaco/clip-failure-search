@@ -3,11 +3,19 @@ on: [push, pull_request]
 jobs:
   pytest:
     runs-on: ubuntu-latest
+    services:
+      # FiftyOne's bundled mongod does not install on the runner, so the FiftyOne tests use this one.
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    env:
+      FIFTYONE_DATABASE_URI: mongodb://localhost:27017
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[dev]"
-      - run: pytest -q
+      - run: pip install -e ".[dev,fiftyone]"
+      - run: pytest -q -rs
