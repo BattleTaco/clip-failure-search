@@ -8,3 +8,4 @@ build/
 dist/
 demo/examples/
 demo/results.csv
+space/dist/
