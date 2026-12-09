@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLIP failure search</title>
+<style>
+  :root { --ink:#191919; --ink2:#5f5f5f; --line:#e2e2e2; --acc:#2563eb; --hit:#1a7f37; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:#fafafa; }
+  main { max-width:1180px; margin:0 auto; padding:28px 20px 40px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  .lede { color:var(--ink2); max-width:820px; margin:0 0 20px; }
+  .lede a { color:var(--acc); }
+  .grid { display:grid; grid-template-columns: 330px 1fr; gap:22px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  label { display:block; font-weight:600; font-size:13px; margin:12px 0 4px; }
+  input[type=text] { width:100%; padding:8px 10px; border:1px solid #cfcfcf; border-radius:6px; font:inherit; }
+  .drop { border:2px dashed #c9c9c9; border-radius:8px; padding:18px 10px; text-align:center; color:var(--ink2); cursor:pointer; }
+  .drop.over { border-color:var(--acc); background:#f1f6ff; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chips img { width:58px; height:58px; object-fit:cover; border-radius:5px; border:1px solid var(--line); }
+  button { font:inherit; border-radius:6px; padding:9px 14px; cursor:pointer; border:1px solid #cfcfcf; background:#fff; }
+  button.primary { background:var(--acc); color:#fff; border-color:var(--acc); width:100%; margin-top:14px; font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  .try { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .try button { padding:5px 9px; font-size:13px; }
+  #status { margin-top:12px; font-size:13px; color:var(--ink2); min-height:20px; }
+  #note { font-weight:600; margin:0 0 10px; min-height:22px; }
+  .results { display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .card img { width:100%; height:130px; object-fit:cover; display:block; }
+  .card div { padding:6px 8px; font-size:12px; color:var(--ink2); }
+  .card b { color:var(--ink); }
+  footer { margin-top:26px; font-size:12px; color:var(--ink2); }
+  footer a { color:var(--ink2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>CLIP failure search</h1>
+  <p class="lede">Your model gets some images wrong. Which unlabeled images should you label next to fix
+  that? Drop in a few of the failures, and this ranks a pool of unlabeled vehicle photos by how much
+  they look like them in CLIP space. It runs in your browser: nothing you add is uploaded.
+  Plain nearest neighbours did best in a <a href="https://github.com/BattleTaco/clip-hard-example-mining">pre-registered
+  study</a> (six runs, two car datasets: +2 to +10 points on the failing classes over random
+  labeling, at about 2 points cost to the other classes). For your own folders, use the
+  <a href="https://github.com/BattleTaco/clip-failure-search">CLI and local app</a>.</p>
+
+  <div class="grid">
+    <section class="panel">
+      <label>Failure images</label>
+      <div class="drop" id="drop">Drop images here or click to choose
+        <input type="file" id="file" accept="image/*" multiple hidden></div>
+      <div class="chips" id="chips"></div>
+      <label for="looks">Looks like (optional)</label>
+      <input type="text" id="looks" placeholder="a yellow school bus">
+      <label for="notl">Not like (optional)</label>
+      <input type="text" id="notl" placeholder="a city bus">
+      <label for="k">How many results: <span id="kv">12</span></label>
+      <input type="range" id="k" min="4" max="40" step="4" value="12" style="width:100%">
+      <button class="primary" id="go" disabled>Loading CLIP…</button>
+      <div class="try">
+        <button data-try="bus">3 school bus photos</button>
+        <button data-try="fire">"a fire engine"</button>
+        <button data-try="food">"a food truck", not "an ice cream van"</button>
+        <button id="clear">Clear</button>
+      </div>
+      <div id="status"></div>
+    </section>
+    <section>
+      <p id="note"></p>
+      <div class="results" id="results"></div>
+    </section>
+  </div>
+  <footer>Pool: 165 photos from Wikimedia Commons (CC0, public domain, or CC BY 2.0 to 4.0); every
+  result links to its source page with author and licence, full list in
+  <a href="CREDITS.csv">CREDITS.csv</a>. Group names come from Commons categories and are noisy.
+  Model: CLIP ViT-B/32 (pool embedded in Python with the study's pinned weights; your images with
+  transformers.js). By <a href="https://battletaco.github.io">Michael Ramirez</a>.</footer>
+</main>
+
+<script type="module">
+import { AutoProcessor, CLIPVisionModelWithProjection, AutoTokenizer, CLIPTextModelWithProjection, RawImage }
+  from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5";
+
+const MODEL = "Xenova/clip-vit-base-patch32";
+const $ = (id) => document.getElementById(id);
+const status = (t) => { $("status").textContent = t; };
+let pool, P, dim, vision, processor, tokenizer, text;
+let examples = [];   // {url, vec}
+
+function unit(v) { let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; return v.map((x) => x / n); }
+function dot(off, b) { let s = 0; for (let i = 0; i < dim; i++) s += P[off + i] * b[i]; return s; }
+
+async function load() {
+  status("Loading the pool…");
+  pool = await (await fetch("pool.json")).json();
+  dim = pool.dim;
+  const bytes = Uint8Array.from(atob(pool.vectors), (c) => c.charCodeAt(0));
+  P = new Float32Array(bytes.buffer);
+  status("Loading CLIP in your browser (one download, cached after the first visit)…");
+  [processor, vision, tokenizer, text] = await Promise.all([
+    AutoProcessor.from_pretrained(MODEL),
+    CLIPVisionModelWithProjection.from_pretrained(MODEL),
+    AutoTokenizer.from_pretrained(MODEL),
+    CLIPTextModelWithProjection.from_pretrained(MODEL),
+  ]);
+  $("go").disabled = false; $("go").textContent = "Find look-alikes";
+  status(`Ready. ${pool.items.length} unlabeled photos in the pool.`);
+}
+
+async function embedImage(url) {
+  const img = await RawImage.read(url);
+  const inputs = await processor(img);
+  const { image_embeds } = await vision(inputs);
+  return unit(Array.from(image_embeds.data));
+}
+
+function prompts(s) {
+  return s.replace(/\n/g, ";").split(";").map((t) => t.trim()).filter(Boolean)
+    .map((t) => /^(a photo|an image|a picture)/i.test(t) ? t : `a photo of ${t}`);
+}
+
+async function embedTexts(list) {
+  const inputs = tokenizer(list, { padding: true, truncation: true });
+  const { text_embeds } = await text(inputs);
+  const out = [];
+  for (let i = 0; i < list.length; i++) out.push(unit(Array.from(text_embeds.data.slice(i * dim, (i + 1) * dim))));
+  return out;
+}
+
+async function addExample(url) {
+  const vec = await embedImage(url);
+  examples.push({ url, vec });
+  const im = document.createElement("img"); im.src = url; $("chips").appendChild(im);
+}
+
+// Same rule as clip_failure_search.search: mean of the example embeddings, plus 0.5 x the text
+// margin (looks-like minus the closest not-like) when a description is given; pool copies of an
+// example (cosine >= 0.99) are never returned.
+async function run() {
+  const pos = prompts($("looks").value), neg = prompts($("notl").value);
+  if (!examples.length && !pos.length) { status("Add at least one example image, or describe what you are looking for."); return; }
+  $("go").disabled = true; status("Searching…");
+  const tp = pos.length ? await embedTexts(pos) : null;
+  const tn = neg.length ? await embedTexts(neg) : null;
+  const n = pool.items.length, k = +$("k").value;
+  let q = null;
+  if (examples.length) {
+    q = new Array(dim).fill(0);
+    for (const e of examples) for (let i = 0; i < dim; i++) q[i] += e.vec[i];
+    q = unit(q);
+  }
+  const scores = [];
+  for (let r = 0; r < n; r++) {
+    const off = r * dim;
+    let margin = 0;
+    if (tp) {
+      margin = tp.reduce((s, v) => s + dot(off, v), 0) / tp.length;
+      if (tn) margin -= Math.max(...tn.map((v) => dot(off, v)));
+    }
+    let s;
+    if (q) {
+      if (examples.some((e) => dot(off, e.vec) >= 0.99)) continue;
+      s = dot(off, q) + (tp ? 0.5 * margin : 0);
+    } else s = margin;
+    scores.push([r, s]);
+  }
+  scores.sort((a, b) => b[1] - a[1]);
+  const top = scores.slice(0, k);
+  const res = $("results"); res.innerHTML = "";
+  const counts = {};
+  for (const [r, s] of top) {
+    const it = pool.items[r]; counts[it.group] = (counts[it.group] || 0) + 1;
+    const card = document.createElement("a"); card.className = "card"; card.href = it.source; card.target = "_blank"; card.rel = "noopener";
+    card.innerHTML = `<img loading="lazy" src="${it.file}" alt="${it.group}"><div><b>${s.toFixed(3)}</b> · ${it.group}<br>${it.author} · ${it.license}</div>`;
+    res.appendChild(card);
+  }
+  const [g, c] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || ["", 0];
+  $("note").textContent = `${top.length} look-alikes: ${Math.round(100 * c / top.length)}% are "${g}". A random pick from this pool would be about 1 in 6 (six groups).`;
+  status("Done. Click a result for its source and licence.");
+  $("go").disabled = false;
+}
+
+function clear() { examples = []; $("chips").innerHTML = ""; $("results").innerHTML = ""; $("note").textContent = ""; $("looks").value = ""; $("notl").value = ""; }
+
+async function addFiles(files) {
+  status("Embedding your images…");
+  for (const f of [...files].slice(0, 12 - examples.length)) await addExample(URL.createObjectURL(f));
+  status(`${examples.length} example image(s).`);
+}
+
+$("drop").onclick = () => $("file").click();
+$("file").onchange = (e) => addFiles(e.target.files);
+$("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); addFiles(e.dataTransfer.files); };
+$("k").oninput = () => { $("kv").textContent = $("k").value; };
+$("go").onclick = run;
+$("clear").onclick = clear;
+document.querySelectorAll("[data-try]").forEach((b) => b.onclick = async () => {
+  if ($("go").disabled) return;
+  clear();
+  const t = b.dataset.try;
+  if (t === "bus") { status("Embedding the examples…"); for (const u of pool.examples) await addExample(u); }
+  if (t === "fire") $("looks").value = "a fire engine";
+  if (t === "food") { $("looks").value = "a food truck"; $("notl").value = "an ice cream van"; }
+  run();
+});
+load().catch((e) => status("Could not load: " + e.message));
+</script>
+</body>
+</html>
