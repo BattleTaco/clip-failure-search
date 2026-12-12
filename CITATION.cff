@@ -10,6 +10,7 @@ repository-code: "https://github.com/BattleTaco/clip-failure-search"
 url: "https://huggingface.co/spaces/battletaco/clip-failure-search"
 version: 0.2.1
 date-released: 2026-12-12
+doi: 10.5281/zenodo.25129462
 keywords:
   - hard example mining
   - CLIP
@@ -24,3 +25,4 @@ references:
         given-names: Michael
         orcid: "https://orcid.org/0009-0009-6923-1062"
     doi: 10.5281/zenodo.24983331
+# Concept DOI, all versions: 10.5281/zenodo.25129462. v0.2.1: 10.5281/zenodo.25129463.

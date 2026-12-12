@@ -1,6 +1,6 @@
 # clip-failure-search
 
-[![Open in Spaces](https://img.shields.io/badge/%F0%9F%A4%97-Try%20it%20on%20Hugging%20Face-yellow.svg)](https://huggingface.co/spaces/battletaco/clip-failure-search)
+[![Open in Spaces](https://img.shields.io/badge/%F0%9F%A4%97-Try%20it%20on%20Hugging%20Face-yellow.svg)](https://huggingface.co/spaces/battletaco/clip-failure-search) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25129462.svg)](https://doi.org/10.5281/zenodo.25129462)
 
 Find more images like the ones your model gets wrong, so you can label those next.
 
@@ -115,4 +115,4 @@ Code: MIT. Demo photos: Wikimedia Commons contributors, under CC0, public domain
 
 ## Citing
 
-If this tool helps your work, GitHub's "Cite this repository" button gives the reference from [`CITATION.cff`](CITATION.cff). For the method and its evidence, cite the study: [doi:10.5281/zenodo.24983331](https://doi.org/10.5281/zenodo.24983331).
+If this tool helps your work, cite it as [doi:10.5281/zenodo.25129462](https://doi.org/10.5281/zenodo.25129462) (all versions), or use GitHub's "Cite this repository" button, which reads [`CITATION.cff`](CITATION.cff). For the method and its evidence, cite the study: [doi:10.5281/zenodo.24983331](https://doi.org/10.5281/zenodo.24983331).
