@@ -112,3 +112,7 @@ python demo/make_video.py          # demo/demo.mp4 and demo/demo.gif, from real 
 ## Credits and license
 
 Code: MIT. Demo photos: Wikimedia Commons contributors, under CC0, public domain or CC BY; each image's author, license and source page are in [`demo/CREDITS.csv`](demo/CREDITS.csv). CLIP: Radford et al., 2021 (OpenAI).
+
+## Citing
+
+If this tool helps your work, GitHub's "Cite this repository" button gives the reference from [`CITATION.cff`](CITATION.cff). For the method and its evidence, cite the study: [doi:10.5281/zenodo.24983331](https://doi.org/10.5281/zenodo.24983331).
