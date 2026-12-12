@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this tool, please cite it as below. The method comes from the study in references."
+title: "clip-failure-search: find more images like the ones your model gets wrong"
+authors:
+  - family-names: Ramirez
+    given-names: Michael
+    orcid: "https://orcid.org/0009-0009-6923-1062"
+license: MIT
+repository-code: "https://github.com/BattleTaco/clip-failure-search"
+url: "https://huggingface.co/spaces/battletaco/clip-failure-search"
+version: 0.2.0
+date-released: 2026-12-12
+keywords:
+  - hard example mining
+  - CLIP
+  - data curation
+  - image search
+  - FiftyOne
+references:
+  - type: software
+    title: "clip-hard-example-mining: CLIP failure mining against random and uncertainty sampling at a fixed label budget"
+    authors:
+      - family-names: Ramirez
+        given-names: Michael
+        orcid: "https://orcid.org/0009-0009-6923-1062"
+    doi: 10.5281/zenodo.24983331
