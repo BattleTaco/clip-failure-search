@@ -3,4 +3,4 @@
 from .search import Hit, search
 
 __all__ = ["Hit", "search"]
-__version__ = "0.2.0"
+__version__ = "0.2.1"

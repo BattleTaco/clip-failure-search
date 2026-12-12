@@ -8,7 +8,7 @@ authors:
 license: MIT
 repository-code: "https://github.com/BattleTaco/clip-failure-search"
 url: "https://huggingface.co/spaces/battletaco/clip-failure-search"
-version: 0.2.0
+version: 0.2.1
 date-released: 2026-12-12
 keywords:
   - hard example mining
